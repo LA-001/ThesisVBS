@@ -31,7 +31,7 @@ echo 'Running at:' $(date)
 echo path: `pwd`
 
 cmsRunStatus=   #default for successful completion is an empty file
-./MACRO.exe "FILELOC" "IDENTIFIER" "XSEC" "NUMEVENTS" $haha1 $haha2 > log.txt || cmsRunStatus=$?
+./MACRO.exe "FILELOC" "IDENTIFIER" "XSEC" "NUMEVENTS" "INFO" $haha1 $haha2 > log.txt || cmsRunStatus=$?
 
 echo -n $cmsRunStatus > exitStatus.txt
 echo 'cmsRun done at: ' $(date) with exit status: ${cmsRunStatus+0}
