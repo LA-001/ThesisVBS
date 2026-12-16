@@ -478,7 +478,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 
     Float_t weight_=genweight_*weightscale_;
 
-    weight_*=pu_SF->evaluate({npu2_,"nominal"});
+    weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
 
     Int_t lepton=0, jets;
 
@@ -511,7 +511,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     int tauindex=0;
     for(int j=0; j<ntaus_; j++){
       Float_t taupt = tau_pt_[j];
-      Bool_t pass = TauSelector(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j], tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], weight_);
+      Bool_t pass = TauSelector(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j], tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], weight_, year);
       if(pass){
 		    ntaus++;
         tauindex=j;

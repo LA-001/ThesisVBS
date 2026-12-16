@@ -11,7 +11,7 @@
 #include <variant>
 using json = nlohmann::json;
 
-#include Corrections.C
+#include "Corrections.C"
 
 string Run(TString file) {
     string year;
@@ -485,7 +485,7 @@ void bvetoSelector(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, 
     return;
   }
 
-  if(jet_btag >= btag_thr_){
+  if(jet_btag >= btag_thr_2024_){
     btagflag = true;
     return;
   }else{
@@ -502,7 +502,7 @@ void bvetoSelector(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, 
 
 Bool_t btagSelector(Float_t jet_btag){
 
-  if(jet_btag >= btag_thr_) return true;
+  if(jet_btag >= btag_thr_2024_) return true;
   return false;
 }
 
@@ -518,7 +518,7 @@ void btagSF(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, Float_t
   else if(flavour == 0) SF = lightjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
   else excflag = true;
 
-  if(jet_btag >= btag_thr_){
+  if(jet_btag >= btag_thr_2024_){
     weight *= SF;
     return;
   }else{

@@ -31,7 +31,7 @@
 
 //2025
     string JEC_file_2025           = "jsons_2024/jet_jerc.json.gz";
-    auto JEC_c_set_2024            = CorrectionSet::from_file(JEC_file_2025);
+    auto JEC_c_set_2025            = CorrectionSet::from_file(JEC_file_2025);
     auto JEC_L2MC_2025             = JEC_c_set_2025->at("Summer24Prompt25_V3_MC_L2Relative_AK4PFPuppi");
     auto JER_2025                  = JEC_c_set_2025->at("Summer24Prompt25_JRV2_MC_PtResolution_AK4PFPuppi");
     auto JER_SF_2025               = JEC_c_set_2025->at("Summer24Prompt25_JRV2_MC_ScaleFactor_AK4PFPuppi");
@@ -128,7 +128,7 @@
 
 //2025
     string muon_idfile_2025   = "jsons_2025/muon_Z.json.gz";
-    auto muon_c_set_2025      = CorrectionSet::from_file(muon_idfile);
+    auto muon_c_set_2025      = CorrectionSet::from_file(muon_idfile_2025);
     auto muon_SF1_2025        = muon_c_set_2025->at("NUM_MediumID_DEN_TrackerMuons");
     auto muon_SF2_2025        = muon_c_set_2025->at("NUM_TightPFIso_DEN_MediumID");
     auto muon_SFprompt_2025   = muon_c_set_2025->at("NUM_promptMVA_WP64ID_DEN_MediumID");
@@ -137,7 +137,7 @@
     auto muon_SF2den_2025     = muon_c_set_2025->at("NUM_LoosePFIso_DEN_LooseID");
 
     string muon_ssfile_2025   = "jsons_2025/muon_scalesmearing.json.gz";
-    auto muon_ss_c_set_2025   = CorrectionSet::from_file(muon_ssfile);
+    auto muon_ss_c_set_2025   = CorrectionSet::from_file(muon_ssfile_2025);
     auto muon_adata_2025      = muon_ss_c_set_2025->at("a_data");
     auto muon_amc_2025        = muon_ss_c_set_2025->at("a_mc");
     auto muon_Mdata_2025      = muon_ss_c_set_2025->at("m_data");
