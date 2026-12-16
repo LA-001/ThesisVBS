@@ -121,6 +121,7 @@ Bool_t TauSelector(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_
   else return false;
 }
 
+/*
 Bool_t ElectronSelector(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Bool_t convveto, Float_t r9, UChar_t gain, UInt_t run, Float_t &weight){
   if(pt>30 and abs(eta)<2.5 and id and abs(dxy)<0.1 and abs(dz)<0.2 and convveto){
     weight *= ele_HLT->evaluate({"2024Prompt","sf","HLT_SF_Ele30_MVAiso80ID",eta,pt}); //Trigger SF
@@ -141,6 +142,7 @@ Bool_t ElectronSelector(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_
   }
   else return false;  
 }
+*/
 
 Bool_t ElectronSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t promptid, Float_t dxy, Float_t dz, Bool_t convveto, Float_t r9, UChar_t gain, UInt_t run, Float_t &weight){
   if(pt>30 && abs(eta)<2.5 && abs(dxy)<0.1 && abs(dz)<0.2 && convveto && promptid > 0.9 && id){
@@ -170,6 +172,7 @@ Bool_t ElectronSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t i
   else return false;  
 }
 
+/*
 Bool_t MuonSelector(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Float_t isoscore, Int_t charge, UChar_t tracklayers_char, ULong64_t event, UInt_t ls, Float_t &weight){
   if(pt > 30 && abs(eta) < 2.4 && id && abs(dxy)<0.1 && abs(dz)<0.2 && isoscore<0.15){
     weight *= muon_SF1->evaluate({eta,pt,"nominal"}); // ID SF
@@ -204,6 +207,7 @@ Bool_t MuonSelector(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dx
   }
   else return false;
 }
+*/
 
 Bool_t MuonSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t promptid, Float_t dxy, Float_t dz, Float_t isoscore, Int_t charge, UChar_t tracklayers_char, ULong64_t event, UInt_t ls, Float_t &weight){
   if(pt > 30 && abs(eta) < 2.4 && abs(dxy)<0.1 && abs(dz)<0.2 && isoscore<0.15 && promptid > 0.64 && id){
@@ -307,6 +311,7 @@ Float_t trigpath_Jet(string year, const Bool_t HLT_PFJet40_, const Bool_t HLT_PF
     return max;
 }
 
+/*
 Bool_t TauSelector_FR(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_t vsjet_, UChar_t source_, UChar_t DM_, Float_t dz, Float_t &weight_L, Float_t &weight_M, Float_t &weight_T, Float_t &weight_VT){
   int DM = static_cast<int>(DM_);
   if(DM==2 or DM==5 or DM==6) return false;
@@ -434,6 +439,7 @@ Bool_t MuonSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t
   }
   else return false;
 }
+*/
 
 Float_t m_T(Float_t leppt, Float_t metpt, Float_t lepphi, Float_t metphi){
     Float_t deltaphi = deltaPhi(lepphi,metphi);
@@ -484,10 +490,10 @@ void bvetoSelector(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, 
     return;
   }else{
     if(flavour == 5 || flavour == 4){
-      SF = bcjet_SF->evaluate({"central","M",flavour,abs(eta),pt});
+      SF = bcjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
       weight *= (1 - SF*eff)/(1 - eff);
     }else if(flavour == 0){
-      SF = lightjet_SF->evaluate({"central","M",flavour,abs(eta),pt});
+      SF = lightjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
       weight *= (1 - SF*eff)/(1 - eff);
     }
     return;
@@ -508,8 +514,8 @@ void btagSF(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, Float_t
   eff = getBTagEff(pt, abs(eta), flavour);
   if(eff == 0.) excflag = true;
 
-  if(flavour == 5 || flavour == 4) SF = bcjet_SF->evaluate({"central","M",flavour,abs(eta),pt});
-  else if(flavour == 0) SF = lightjet_SF->evaluate({"central","M",flavour,abs(eta),pt});
+  if(flavour == 5 || flavour == 4) SF = bcjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
+  else if(flavour == 0) SF = lightjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
   else excflag = true;
 
   if(jet_btag >= btag_thr_){
