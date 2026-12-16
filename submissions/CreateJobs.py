@@ -12,6 +12,7 @@ def createdirs(num,dataset,identifier,macro):
   script = script.replace("IDENTIFIER",sample.split(",")[3])
   script = script.replace("XSEC",sample.split(",")[4].strip())
   script = script.replace("NUMEVENTS",numevents)
+  script = script.replace("INFO",sample.split(",")[5].strip())
   with open(dataset+"_Chunk"+str(counter)+"/batchScript.sh", 'w') as batchscript:
     batchscript.write(script)
   print("Created "+dataset+"_Chunk"+str(counter))
