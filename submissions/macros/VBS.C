@@ -22,6 +22,7 @@ using namespace std;
 using correction::CorrectionSet;
 
 #include "Utils.C"
+#include "Corrections.C"
 
 void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
   cout << "VERSIONE: 16-dic, nuova info nei sample per discriminare anno e dati" << endl;
@@ -676,7 +677,7 @@ int main(int argc, char* argv[]) {
   int sampleevents_= std::atoi(argv[4]);
   TString extrainfo=argv[5];
 
-  analyze(srcfile,sample,xsec_,sampleevents_);
+  analyze(srcfile,sample,xsec_,sampleevents_,extrainfo);
 
   return 1;
 }

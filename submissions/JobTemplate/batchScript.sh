@@ -21,8 +21,8 @@ eval $(scram ru -sh)
 
 
 cp ../macros/MACRO.exe $_CONDOR_SCRATCH_DIR
-mkdir $_CONDOR_SCRATCH_DIR/jsons
-cp -r ../jsons/* $_CONDOR_SCRATCH_DIR/jsons
+cp -r ../jsons_2024 $_CONDOR_SCRATCH_DIR/
+cp -r ../jsons_2025 $_CONDOR_SCRATCH_DIR/
 cd $_CONDOR_SCRATCH_DIR
 
 export HOME=$_CONDOR_SCRATCH_DIR
@@ -58,7 +58,7 @@ echo '...done at' $(date)
 
 #note cping back is handled automatically by condor
 if $runninglocally; then
-  cp testoutput.root* *.txt *.gz $SUBMIT_DIR
+  cp testoutput.root* *.txt $SUBMIT_DIR
 fi
 
 echo "Copy to /eos/user/l/lallasia/JobOutput/"$dir_name

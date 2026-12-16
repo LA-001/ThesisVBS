@@ -30,7 +30,7 @@
     auto jet_id_tight_2024         = jet_id_c_set_2024->at("AK4PUPPI_Tight");
 
 //2025
-    string JEC_file_2025           = "jsons_2024/jet_jerc.json.gz";
+    string JEC_file_2025           = "jsons_2025/jet_jerc.json.gz";
     auto JEC_c_set_2025            = CorrectionSet::from_file(JEC_file_2025);
     auto JEC_L2MC_2025             = JEC_c_set_2025->at("Summer24Prompt25_V3_MC_L2Relative_AK4PFPuppi");
     auto JER_2025                  = JEC_c_set_2025->at("Summer24Prompt25_JRV2_MC_PtResolution_AK4PFPuppi");
