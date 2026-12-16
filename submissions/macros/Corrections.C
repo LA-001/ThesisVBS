@@ -163,5 +163,3 @@
     auto tau_SFvse_2025       = tau_c_set_2025->at("DeepTau2018v2p5VSe");
     auto tau_SFvsmu_2025      = tau_c_set_2025->at("DeepTau2018v2p5VSmu");
     auto tau_energyscale_2025 = tau_c_set_2025->at("tau_energy_scale");
-
-//-----------------------------------------------------------------------------------------------------------------------------
