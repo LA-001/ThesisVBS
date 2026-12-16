@@ -13,6 +13,24 @@ using json = nlohmann::json;
 
 #include Corrections.C
 
+string Run(TString file) {
+    string year;
+    
+    if (file.Contains("2022"))      year = "2022";
+    else if (file.Contains("2023")) year = "2023";
+    else if (file.Contains("2024")) year = "2024";
+    else if (file.Contains("2025")) year = "2025";
+    else if (file.Contains("2026")) year = "2026";
+    else year = "Run year wasn't found!";
+
+    return year;
+}
+
+Bool_t isMC(TString file){
+  if(file.Contains("MC")) return true;
+  else return false;
+}
+
 struct YearConfig{
     string goldenjson;
     float lumi_recorded;
@@ -417,24 +435,6 @@ Float_t m_T(Float_t leppt, Float_t metpt, Float_t lepphi, Float_t metphi){
     Float_t deltaphi = deltaPhi(lepphi,metphi);
 
     return TMath::Sqrt(2*leppt*metpt*(1 - TMath::Cos(deltaphi)));
-}
-
-string Run(TString file) {
-    string year;
-    
-    if (file.Contains("Run2022") || file.Contains("RunIII2022"))      year = "2022";
-    else if (file.Contains("Run2023") || file.Contains("RunIII2023")) year = "2023";
-    else if (file.Contains("Run2024") || file.Contains("RunIII2024")) year = "2024";
-    else if (file.Contains("Run2025") || file.Contains("RunIII2025")) year = "2025";
-    else if (file.Contains("Run2026") || file.Contains("RunIII2026")) year = "2026";
-    else year = "Run year wasn't found!";
-
-    return year;
-}
-
-Bool_t isMC(TString file){
-  if(file.Contains("Summer2024")) return true;
-  else return false;
 }
 
 Float_t getBTagEff(Float_t pt, Float_t eta, int flav){

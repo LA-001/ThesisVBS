@@ -23,8 +23,8 @@ using correction::CorrectionSet;
 
 #include "Utils.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
-  cout << "VERSIONE: 25-nov, prova prompt MVA" << endl;
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
+  cout << "VERSIONE: 16-dic, nuova info nei sample per discriminare anno e dati" << endl;
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;
   TFile *f = TFile::Open(filename);
@@ -447,10 +447,12 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
   runtree->GetEntry(0);
 
-  string year = Run(srcfile);
-  cout<<"Year: Run"<<year<<endl;
+  string year = Run(extrainfo);
+  Bool_t MC = isMC(extrainfo);
+
+  cout<<"Year: "<<year<<", is MC data: "<<MC<<endl;
   if(YearConfig_map.find(year) == YearConfig_map.end()){
-    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile << ")" << endl;
+    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile + extrainfo << ")" << endl;
     return;
   }
   YearConfig cfg = YearConfig_map[year];
@@ -663,10 +665,16 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
 int main(int argc, char* argv[]) {
 
+  if(argc < 6){
+    cout << "Uso: " << argv[0] << " file sample xsec nevents extrainfo" << endl;
+    return 1;
+  }
+
   TString srcfile=argv[1];
   int sample= std::atoi(argv[2]);
   float xsec_= std::atof(argv[3]);
   int sampleevents_= std::atoi(argv[4]);
+  TString extrainfo=argv[5];
 
   analyze(srcfile,sample,xsec_,sampleevents_);
 
