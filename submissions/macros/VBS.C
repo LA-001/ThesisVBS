@@ -24,7 +24,7 @@ using correction::CorrectionSet;
 #include "Utils.C"
 #include "Corrections.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo){
   cout << "VERSIONE: 16-dic, nuova info nei sample per discriminare anno e dati" << endl;
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;

@@ -22,7 +22,7 @@ using correction::CorrectionSet;
 
 #include "Utils.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;
   TFile *f = TFile::Open(filename);
@@ -361,10 +361,12 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
   Long64_t numEntries = tree->GetEntries();
 
-  string year = Run(srcfile);
-  cout<<"Year: Run"<<year<<endl;
+  string year = Run(extrainfo);
+  Bool_t MC = isMC(extrainfo);
+
+  cout<<"Year: "<<year<<", is MC data: "<<MC<<endl;
   if(YearConfig_map.find(year) == YearConfig_map.end()){
-    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile << ")" << endl;
+    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile + extrainfo << ")" << endl;
     return;
   }
 
@@ -404,7 +406,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
   TTree *outtree = new TTree("outtree", "outtree");
   outtree->Branch("taupt",  &O_taupt,  "taupt/F");
   outtree->Branch("taueta", &O_taueta, "taueta/F");
-  outtree->Branch("vsjet",  &O_vsjet,  "vsjet/F");
   outtree->Branch("tauDM",  &O_tauDM,  "tauDM/I");
 
 //-------------------------------------------------------------------------------------------------------------------------
@@ -447,11 +448,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 	
 	    Float_t mT = m_T(tau_pt_[j], met_pt_, tau_phi_[j], met_phi_);
 	    if(mT <= 50){
-	      if(vsjet>=4){
+	      if(vsjet>=7){
 	        O_taupt = tau_pt_[j]; 
           O_taueta = tau_eta_[j];
           O_tauDM = static_cast<int>(tau_decay_[j]);
-          O_vsjet = static_cast<int>(tauidvsjet_[j]);
 
           outtree->Fill();
 	      }
@@ -537,8 +537,9 @@ int main(int argc, char* argv[]) {
   int sample= std::atoi(argv[2]);
   float xsec_= std::atof(argv[3]);
   int sampleevents_= std::atoi(argv[4]);
+  TString extrainfo=argv[5];
 
-  analyze(srcfile,sample,xsec_,sampleevents_);
+  analyze(srcfile,sample,xsec_,sampleevents_,extrainfo);
 
   return 1;
 }
