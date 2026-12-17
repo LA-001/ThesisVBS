@@ -406,6 +406,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   TTree *outtree = new TTree("outtree", "outtree");
   outtree->Branch("taupt",  &O_taupt,  "taupt/F");
   outtree->Branch("taueta", &O_taueta, "taueta/F");
+  outtree->Branch("vsjet",  &O_vsjet,  "vsjet/F");
   outtree->Branch("tauDM",  &O_tauDM,  "tauDM/I");
 
 //-------------------------------------------------------------------------------------------------------------------------
@@ -448,10 +449,11 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 	
 	    Float_t mT = m_T(tau_pt_[j], met_pt_, tau_phi_[j], met_phi_);
 	    if(mT <= 50){
-	      if(vsjet>=7){
+	      if(vsjet>=4){
 	        O_taupt = tau_pt_[j]; 
           O_taueta = tau_eta_[j];
           O_tauDM = static_cast<int>(tau_decay_[j]);
+          O_vsjet = static_cast<int>(tauidvsjet_[j]);
 
           outtree->Fill();
 	      }
