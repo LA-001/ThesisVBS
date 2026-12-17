@@ -99,7 +99,7 @@ Bool_t TauSelector(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_
     int source = static_cast<int>(source_);
 
     //Scale factor for genuine taus
-    if(year == "2024") weight *= tau_SFvsjet_2024->evaluate({pt,DM,source,"VTight","Tight","nom","dm"});
+    if(year == "2024") weight *= tau_SFvsjet_2024->evaluate({pt,DM,source,"VTight","Tight","Tight","nom","dm"});
     else if(year == "2025") weight *= tau_SFvsjet_2025->evaluate({pt,DM,source,"VTight","Tight","nom","dm"});
 
     //Scale factors for misidentified taus
