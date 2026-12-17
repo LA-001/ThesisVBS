@@ -86,9 +86,9 @@
     auto ele_scale_2024     = ele_ss_c_set_2024->at("EGMScale_ElePT_2024");    
     auto ele_smearing_2024  = ele_ss_c_set_2024->at("EGMSmearAndSyst_ElePT_2024");
 
-    string ele_promptidfile_2024 = "jsons_2024/electron_promptMVA-EGM_2024.json.gz";
-    auto ele_prompt_c_set_2024 = CorrectionSet::from_file(ele_promptidfile_2024);
-    auto ele_promptSF_2024     = ele_prompt_c_set_2024->at("Electron-ID-SF");
+    //string ele_promptidfile_2024 = "jsons_2024/electron_promptMVA-EGM_2024.json.gz";
+    //auto ele_prompt_c_set_2024 = CorrectionSet::from_file(ele_promptidfile_2024);
+    //auto ele_promptSF_2024     = ele_prompt_c_set_2024->at("Electron-ID-SF");
 
 //2025
     string ele_idfile_2025  = "jsons_2025/electron.json.gz";

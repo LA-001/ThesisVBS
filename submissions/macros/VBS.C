@@ -42,7 +42,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   dir2->cd();
   TTree *outtree_2b = new TTree("outtree","outtree");
 
-  Int_t O_njets, O_nbjets, O_tausource, O_lepsource, O_vsjet;
+  Int_t O_njets, O_nbjets, O_tausource, O_lepsource;
   Bool_t  O_ismuon;
   Float_t O_taupt,  O_taueta,  O_tauphi,  O_taum,  O_tauDM;
   Float_t O_leppt,  O_lepeta,  O_lepphi,  O_lepm;
@@ -59,7 +59,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     t->Branch("taum",		  &O_taum,		   "taum/F");
     t->Branch("tauDM",		&O_tauDM,		   "tauDM/F");
     t->Branch("tausource", &O_tausource, "tausource/I");
-    t->Branch("vsjet",    &O_vsjet,      "vsjet/I");
 
     t->Branch("leppt",		&O_leppt,		   "leppt/F");
     t->Branch("lepeta",		&O_lepeta,		 "lepeta/F");
@@ -625,7 +624,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
       O_taum     = p4tau.M();
       O_tauDM    = static_cast<int>(tau_decay_[tauindex]);
       O_tausource = static_cast<int>(tau_source_[tauindex]);
-      O_vsjet = static_cast<int>(tauidvsjet_[tauindex]);
 
       O_leppt    = p4lep.Pt();
       O_lepeta   = p4lep.Eta();
