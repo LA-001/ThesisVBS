@@ -478,7 +478,8 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 
     Float_t weight_=genweight_*weightscale_;
 
-    weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
+    if(year == "2024") weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
+    else if(year == "2025") weight_*=pu_SF_2025->evaluate({npu2_,"nominal"});
 
     Int_t lepton=0, jets;
 
