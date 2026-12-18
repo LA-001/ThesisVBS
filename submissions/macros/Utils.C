@@ -99,8 +99,8 @@ Bool_t TauSelector(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_
     int source = static_cast<int>(source_);
 
     //Scale factor for genuine taus
-    if(year == "2024") weight *= tau_SFvsjet_2024->evaluate({pt,DM,source,"VTight","Tight","Tight","nom","dm"});
-    else if(year == "2025") weight *= tau_SFvsjet_2025->evaluate({pt,DM,source,"VTight","Tight","nom","dm"});
+    if(year == "2024") weight *= tau_SFvsjet_2024->evaluate({pt,DM,source,"VTight","Tight","nom","dm"});
+    else if(year == "2025") weight *= tau_SFvsjet_2025->evaluate({pt,DM,source,"VTight","Tight","Tight","nom","dm"});
 
     //Scale factors for misidentified taus
     if(source==2 || source==4) {
@@ -161,7 +161,7 @@ Bool_t ElectronSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t i
     if(year == "2024" && pt < 500.) weight *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta_gap,pt_gap}); //ID SF
     else if(year == "2025" && pt < 500.) weight *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta_gap,pt_gap}); //ID SF
 
-    if(pt<75) {                   //reco SF
+    if(pt<75){ //reco SF
       if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); 
       else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","Reco20to75",eta,pt}); 
     }
