@@ -22,7 +22,6 @@ using namespace std;
 using correction::CorrectionSet;
 
 #include "Utils.C"
-#include "Corrections.C"
 
 void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo){
   cout << "VERSIONE: 16-dic, nuova info nei sample per discriminare anno e dati" << endl;
@@ -594,7 +593,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 
           if(TMath::Abs(jet_eta_[j]) < 2.5){
             if(btagSelector(jet_btag_[j])) nbjets++;
-            btagSF(jet_btag_[j], jet_flav_[j], jetpt, jet_eta_[j], weight_, excflag);
+            btagSF(jet_btag_[j], jet_flav_[j], jetpt, jet_eta_[j], weight_, excflag, year);
           }
 
           if(nbjets>2) break;

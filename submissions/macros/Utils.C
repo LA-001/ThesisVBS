@@ -533,7 +533,7 @@ void bvetoSelector(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, 
     return;
   }
 
-  if(jet_btag >= btag_thr_2024_){
+  if(jet_btag >= btag_thr_){
     btagflag = true;
     return;
   }else{
@@ -550,11 +550,11 @@ void bvetoSelector(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, 
 
 Bool_t btagSelector(Float_t jet_btag){
 
-  if(jet_btag >= btag_thr_2024_) return true;
+  if(jet_btag >= btag_thr_) return true;
   return false;
 }
 
-void btagSF(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, Float_t &weight, Bool_t &excflag){
+void btagSF(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, Float_t &weight, Bool_t &excflag, TString year){
   Int_t flavour = static_cast<int>(flavour_);
   Float_t eff = 0.;
   Float_t SF = 0.;
@@ -562,11 +562,17 @@ void btagSF(Float_t jet_btag, UChar_t flavour_, Float_t pt, Float_t eta, Float_t
   eff = getBTagEff(pt, abs(eta), flavour);
   if(eff == 0.) excflag = true;
 
-  if(flavour == 5 || flavour == 4) SF = bcjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
-  else if(flavour == 0) SF = lightjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
+  if(flavour == 5 || flavour == 4){
+    if(year == "2024")  SF = bcjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
+    else if(year == "2025") SF = bcjet_SF_2025->evaluate({"central","M",flavour,abs(eta),pt});
+  }
+  else if(flavour == 0){
+    if(year == "2024")  SF = lightjet_SF_2024->evaluate({"central","M",flavour,abs(eta),pt});
+    else if(year == "2025") SF = lightjet_SF_2025->evaluate({"central","M",flavour,abs(eta),pt});
+  }
   else excflag = true;
 
-  if(jet_btag >= btag_thr_2024_){
+  if(jet_btag >= btag_thr_){
     weight *= SF;
     return;
   }else{

@@ -60,16 +60,13 @@
     auto lightjet_SF_2024     = bjet_c_set_2024->at("UParTAK4_light");
 
     auto btag_thr_getter_2024 = bjet_c_set_2024->at("UParTAK4_wp_values"); 
-    float btag_thr_2024_      = btag_thr_getter_2024->evaluate({"M"});
+    float btag_thr_           = btag_thr_getter_2024->evaluate({"M"});          // Le soglie sono le medesime per 2024 e 2025
 
 //2025
     string bjet_file_2025     = "jsons_2025/btagging.json.gz";
     auto bjet_c_set_2025      = CorrectionSet::from_file(bjet_file_2025);                                                                                                                                                    
     auto bcjet_SF_2025        = bjet_c_set_2025->at("UParTAK4_comb");                                                                                                                                                    
     auto lightjet_SF_2025     = bjet_c_set_2025->at("UParTAK4_light");
-
-    auto btag_thr_getter_2025 = bjet_c_set_2025->at("UParTAK4_wp_values"); 
-    float btag_thr_2025_      = btag_thr_getter_2025->evaluate({"M"});
 
 //------------- Electron SFs ----------------------------------------------------
 //2024
