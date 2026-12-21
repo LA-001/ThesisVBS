@@ -359,7 +359,7 @@ Float_t trigpath_Jet(string year, const Bool_t HLT_PFJet40_, const Bool_t HLT_PF
     return max;
 }
 
-/*
+/*      Selector con i diversi wp vsJet
 Bool_t TauSelector_FR(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_t vsjet_, UChar_t source_, UChar_t DM_, Float_t dz, Float_t &weight_L, Float_t &weight_M, Float_t &weight_T, Float_t &weight_VT){
   int DM = static_cast<int>(DM_);
   if(DM==2 or DM==5 or DM==6) return false;
@@ -401,22 +401,80 @@ Bool_t TauSelector_FR(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UCh
   }
   else return false;
 }
+*/
 
-Bool_t ElectronSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Bool_t convveto, Float_t r9, UChar_t gain, UInt_t run, Float_t &weight_den, Float_t &weight_num, Float_t &weight_num_newSF){  
+Bool_t TauSelector_FR(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UChar_t vsjet_, UChar_t source_, UChar_t DM_, Float_t dz, Float_t &weight_den, Float_t &weight_num, TString year){
+  int DM = static_cast<int>(DM_);
+  if(DM==2 or DM==5 or DM==6) return false;
+  int vse = static_cast<int>(vse_);
+  int vsmu = static_cast<int>(vsmu_);
+  int vsjet = static_cast<int>(vsjet_);
+  
+  if(pt>20 and abs(eta)<2.3 and vse>=6 and vsmu>=4 and vsjet>=4 and abs(dz)<0.2){
+    int source = static_cast<int>(source_);
+
+    //Scale factor for genuine taus
+    if(year == "2024"){
+      weight_den *= tau_SFvsjet_2024->evaluate({pt,DM,source,"Loose","Tight","nom","dm"});
+      weight_num *= tau_SFvsjet_2024->evaluate({pt,DM,source,"VTight","Tight","nom","dm"});
+    }else if(year == "2025"){
+      weight_den *= tau_SFvsjet_2025->evaluate({pt,DM,source,"Loose","Tight","Tight","nom","dm"});
+      weight_num *= tau_SFvsjet_2025->evaluate({pt,DM,source,"VTight","Tight","Tight","nom","dm"});
+    }
+
+    //Scale factors for misidentified taus
+    if(source==2 || source==4) {
+      if(year == "2024"){
+        weight_den *= tau_SFvsmu_2024->evaluate({abs(eta),source,"Tight","Tight","Loose","nom"});
+        weight_num *= tau_SFvsmu_2024->evaluate({abs(eta),source,"Tight","Tight","Tight","nom"});
+      }else if(year == "2025"){
+        weight_den *= tau_SFvsmu_2025->evaluate({abs(eta),source,"Tight","Tight","Medium","nom"});   //non ha il wp Loose per il vsjet
+        weight_num *= tau_SFvsmu_2025->evaluate({abs(eta),source,"Tight","Tight","VTight","nom"}); 
+      }
+    }
+    else if(source==1 || source==3) {
+      if(year == "2024"){
+        weight_den *= tau_SFvse_2024->evaluate({abs(eta),DM,source,"Tight","nom"});
+        weight_num *= tau_SFvse_2024->evaluate({abs(eta),DM,source,"Tight","nom"});
+      }else if(year == "2025"){
+        weight_den *= tau_SFvse_2025->evaluate({abs(eta),DM,source,"Tight","nom"});
+        weight_num *= tau_SFvse_2025->evaluate({abs(eta),DM,source,"Tight","nom"});       
+      }
+    }
+    //Energy scale correction
+    else if(source==5){
+      float energy_SF = 0.;
+      if(year == "2024"){
+        energy_SF = tau_energyscale_2024->evaluate({pt,abs(eta),DM,source,"DeepTau2018v2p5","Loose","Tight","nom"});
+      }else if(year == "2025"){
+        energy_SF = tau_energyscale_2025->evaluate({pt,abs(eta),DM,source,"DeepTau2018v2p5","Loose","Tight","nom"});
+      }
+      if(!std::isfinite(energy_SF)) energy_SF = 1.;
+
+      pt *= energy_SF;
+    }
+
+    return true;
+  }
+  else return false;
+}
+
+Bool_t ElectronSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Bool_t convveto, Float_t r9, UChar_t gain, UInt_t run, Float_t &weight_den, Float_t &weight_num, TString year){  
   if(pt>30 and abs(eta)<2.5 and abs(dxy)<0.1 and abs(dz)<0.2 and convveto and id){
-    weight_den *= ele_SF->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
+    if(year == "2024") weight_den *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
+    else if(year == "2025") weight_den *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
 
-    weight_num *= ele_SF->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
-    weight_num *= ele_SF->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
+    if(year == "2024") weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
+    else if(year == "2025") weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
 
-    weight_num_newSF *= ele_SF->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
-    float eta_gap = eta, pt_gap = pt;
+    float eta_gap = eta;
     if(eta_gap >= 1.4442 && eta_gap <= 1.505)        eta_gap = eta_gap - 0.2;
     else if(eta_gap <= -1.4442 && eta_gap >= -1.505) eta_gap = eta_gap + 0.2;
     else if(eta_gap > 1.505 && eta_gap <= 1.566)     eta_gap = eta_gap + 0.2;
     else if(eta_gap < -1.505 && eta_gap >= -1.566)   eta_gap = eta_gap - 0.2;
-    if(pt_gap >= 500) pt_gap = 400;
-    weight_num_newSF *= ele_promptSF->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta_gap,pt_gap}); //ID SF
+
+    if(year == "2024" && pt < 500.) weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta_gap,pt}); //ID SF
+    else if(year == "2025" && pt < 500.) weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta_gap,pt}); //ID SF
 
     float pt_in = pt;
 
@@ -425,21 +483,33 @@ Bool_t ElectronSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Flo
     }
 
     if(pt<75) {
-      weight_den *= ele_SF->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); //reco SF
-      weight_num *= ele_SF->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); //reco SF
-      weight_num_newSF *= ele_SF->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); //reco SF
+      if(year == "2024"){
+        weight_den *= ele_SF_2024->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); //reco SF
+        weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); //reco SF
+      }else if(year == "2025"){
+        weight_den *= ele_SF_2025->evaluate({"2025Prompt","sf","Reco20to75",eta,pt}); //reco SF
+        weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","Reco20to75",eta,pt}); //reco SF
+      }
     }
     else {
-      weight_den *= ele_SF->evaluate({"2024Prompt","sf","RecoAbove75",eta,pt});
-      weight_num *= ele_SF->evaluate({"2024Prompt","sf","RecoAbove75",eta,pt});
-      weight_num_newSF *= ele_SF->evaluate({"2024Prompt","sf","RecoAbove75",eta,pt});
+      if(year == "2024"){
+        weight_den *= ele_SF_2024->evaluate({"2024Prompt","sf","RecoAbove75",eta,pt}); //reco SF
+        weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","RecoAbove75",eta,pt}); //reco SF
+      }else if(year == "2025"){
+        weight_den *= ele_SF_2025->evaluate({"2025Prompt","sf","RecoAbove75",eta,pt}); //reco SF
+        weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","RecoAbove75",eta,pt}); //reco SF
+      }
     }
 
-    float energy_SF = ele_scale->evaluate({pt,r9,eta}); //Momentum scale correction
+    float energy_SF = 0., sig_smear = 0., energy_smear = 0.;
+    if(year == "2024") energy_SF = ele_scale_2024->evaluate({pt,r9,eta}); //Momentum scale correction
+    else if(year == "2025") energy_SF = ele_scale_2025->evaluate({pt,r9,eta});
     pt *= energy_SF;
 
-    float sig_smear = ele_smearing->evaluate({"smear",pt,r9,eta});                                                                                                             
-    float energy_smear = gRandom->Gaus(1.,sig_smear);
+    if(year == "2024") sig_smear = ele_smearing_2024->evaluate({"smear",pt,r9,eta});                                                                                                             
+    else if(year == "2025") sig_smear = ele_smearing_2025->evaluate({"smear",pt,r9,eta});
+
+    energy_smear = gRandom->Gaus(1.,sig_smear);
 
     if(pt < 0. || !std::isfinite(energy_SF) || !std::isfinite(energy_smear)) pt = pt_in;
     else pt *= energy_smear;                                                                                                                                          
@@ -450,30 +520,60 @@ Bool_t ElectronSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Flo
 }
 
 
-Bool_t MuonSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Float_t isoscore, Int_t charge, UChar_t tracklayers_char, ULong64_t event, UInt_t ls, Float_t &weight_den, Float_t &weight_num){
+Bool_t MuonSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Float_t isoscore, Int_t charge, UChar_t tracklayers_char, ULong64_t event, UInt_t ls, Float_t &weight_den, Float_t &weight_num, TString year){
   if(pt > 30 && abs(eta) < 2.4 && abs(dxy)<0.1 && abs(dz)<0.2 && id && isoscore<0.4){
-    weight_den *= muon_SF1den->evaluate({eta,pt,"nominal"}); // ID SF
-    weight_den *= muon_SF2den->evaluate({eta,pt,"nominal"}); // ISO SF
+    if(year == "2024"){
+      weight_den *= muon_SF1den_2024->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_den *= muon_SF2den_2024->evaluate({eta,pt,"nominal"}); // ISO SF
 
-    weight_num *= muon_SF1den->evaluate({eta,pt,"nominal"}); // ID SF
-    weight_num *= muon_SFprompt->evaluate({eta,pt,"nominal"}); // ID SF
-    weight_num *= muon_SF2->evaluate({eta,pt,"nominal"}); // ISO SF
+      weight_num *= muon_SF1den_2024->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_num *= muon_SFprompt_2024->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_num *= muon_SF2_2024->evaluate({eta,pt,"nominal"}); // ISO SF
+    }else if(year == "2025"){
+      weight_den *= muon_SF1den_2025->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_den *= muon_SF2den_2025->evaluate({eta,pt,"nominal"}); // ISO SF
+
+      weight_num *= muon_SF1den_2025->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_num *= muon_SFprompt_2025->evaluate({eta,pt,"nominal"}); // ID SF
+      weight_num *= muon_SF2_2025->evaluate({eta,pt,"nominal"}); // ISO SF
+    }
+
     float pt_in = pt;
+    float aMC, MMC;
+    if(year == "2024"){  
+      aMC          = muon_amc_2024->evaluate({eta,phi,"nom"});
+      MMC          = muon_Mmc_2024->evaluate({eta,phi,"nom"});
+    }else if(year == "2025"){
+      aMC          = muon_amc_2025->evaluate({eta,phi,"nom"});
+      MMC          = muon_Mmc_2025->evaluate({eta,phi,"nom"});    
+    }
 
-    float aMC          = muon_amc->evaluate({eta,phi,"nom"});
-    float MMC          = muon_Mmc->evaluate({eta,phi,"nom"});
     pt = 1/((MMC/pt)+aMC*charge); // Momentum scale correction 
 
     float ntracklayers = static_cast<float>(tracklayers_char);
-    float mean         = muon_cbparams->evaluate({abs(eta),ntracklayers,0});
-    float sigma        = muon_cbparams->evaluate({abs(eta),ntracklayers,1});
-    float n            = muon_cbparams->evaluate({abs(eta),ntracklayers,2});
-    float alpha        = muon_cbparams->evaluate({abs(eta),ntracklayers,3});
-    float kDATA        = muon_kdata->evaluate({abs(eta),"nom"});
-    float kMC          = muon_kmc->evaluate({abs(eta),"nom"});
-    float polyparam0   = muon_polyparams->evaluate({abs(eta),ntracklayers,0});
-    float polyparam1   = muon_polyparams->evaluate({abs(eta),ntracklayers,1});
-    float polyparam2   = muon_polyparams->evaluate({abs(eta),ntracklayers,2});
+    float mean, sigma, n, alpha, kDATA, kMC, polyparam0, polyparam1, polyparam2;
+    if(year == "2024"){
+      mean         = muon_cbparams_2024->evaluate({abs(eta),ntracklayers,0});
+      sigma        = muon_cbparams_2024->evaluate({abs(eta),ntracklayers,1});
+      n            = muon_cbparams_2024->evaluate({abs(eta),ntracklayers,2});
+      alpha        = muon_cbparams_2024->evaluate({abs(eta),ntracklayers,3});
+      kDATA        = muon_kdata_2024->evaluate({abs(eta),"nom"});
+      kMC          = muon_kmc_2024->evaluate({abs(eta),"nom"});
+      polyparam0   = muon_polyparams_2024->evaluate({abs(eta),ntracklayers,0});
+      polyparam1   = muon_polyparams_2024->evaluate({abs(eta),ntracklayers,1});
+      polyparam2   = muon_polyparams_2024->evaluate({abs(eta),ntracklayers,2});
+    }else if(year == "2025"){
+      mean         = muon_cbparams_2025->evaluate({abs(eta),ntracklayers,0});
+      sigma        = muon_cbparams_2025->evaluate({abs(eta),ntracklayers,1});
+      n            = muon_cbparams_2025->evaluate({abs(eta),ntracklayers,2});
+      alpha        = muon_cbparams_2025->evaluate({abs(eta),ntracklayers,3});
+      kDATA        = muon_kdata_2025->evaluate({abs(eta),"nom"});
+      kMC          = muon_kmc_2025->evaluate({abs(eta),"nom"});
+      polyparam0   = muon_polyparams_2025->evaluate({abs(eta),ntracklayers,0});
+      polyparam1   = muon_polyparams_2025->evaluate({abs(eta),ntracklayers,1});
+      polyparam2   = muon_polyparams_2025->evaluate({abs(eta),ntracklayers,2});     
+    }
+
     float std          = polyparam0+pt*polyparam1+pt*pt*polyparam2;
     float kfactor      = 0.;
     if(kDATA>kMC) kfactor = sqrt(kDATA*kDATA-kMC*kMC);
@@ -487,7 +587,7 @@ Bool_t MuonSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t
   }
   else return false;
 }
-*/
+
 
 Float_t m_T(Float_t leppt, Float_t metpt, Float_t lepphi, Float_t metphi){
     Float_t deltaphi = deltaPhi(lepphi,metphi);

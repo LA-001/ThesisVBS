@@ -22,7 +22,7 @@ using correction::CorrectionSet;
 
 #include "Utils.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;
   TFile *f = TFile::Open(filename);
@@ -408,13 +408,14 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
   Long64_t numEntries = tree->GetEntries();
   weightscale_*=numEntries/(float)sampleevents_;
 
-  string year = Run(srcfile);
-  cout<<"Year: Run"<<year<<endl;
+  string year = Run(extrainfo);
+  Bool_t MC = isMC(extrainfo);
+
+  cout<<"Year: "<<year<<", is MC data: "<<MC<<endl;
   if(YearConfig_map.find(year) == YearConfig_map.end()){
-    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile << ")" << endl;
+    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile + extrainfo << ")" << endl;
     return;
   }
-
 //-------------------------- OUTPUT HISTOS ------------------------------------------------------------------------------
 
 	Float_t edge_pt1[]  = {20.,25.,30.,35.,40.,45.,50.,55.,60.,70.,80.,100.,120.,140.,160.,180.,200.};
@@ -431,7 +432,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 	TH1F *h_ele_eta_den  = new TH1F("h_ele_eta_den","h_ele_eta_den",n_eta1,edge_eta1);
 	TH2F *h_ele_2d_den   = new TH2F("h_ele_2d_den","h_ele_2d_den",n_pt2,edge_pt2,n_eta2,edge_eta2);
 	
-    TH1F *h_ele_pt_num_newSF = new TH1F("h_ele_pt_num_newSF","h_ele_pt_num_newSF",18,20,200);
 	TH1F *h_ele_pt_num   = new TH1F("h_ele_pt_num","h_ele_pt_num",18,20,200);
 	TH1F *h_ele_eta_num  = new TH1F("h_ele_eta_num","h_ele_eta_num",n_eta1,edge_eta1);
 	TH2F *h_ele_2d_num   = new TH2F("h_ele_2d_num","h_ele_2d_num",n_pt2,edge_pt2,n_eta2,edge_eta2);
@@ -444,20 +444,16 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 	TH1F *h_muon_eta_num = new TH1F("h_muon_eta_num","h_muon_eta_num",n_eta1,edge_eta1);
 	TH2F *h_muon_2d_num  = new TH2F("h_muon_2d_num","h_muon_2d_num",n_pt2,edge_pt2,n_eta2,edge_eta2);
 
-    /*
-    Float_t O_taupt, O_taueta, O_vsjet, O_tauweight_L, O_tauweight_M, O_tauweight_T, O_tauweight_VT;
-    Int_t   O_tauDM;
+  Float_t O_taupt, O_taueta, O_vsjet, O_tauweight_num, O_tauweight_den;
+  Int_t   O_tauDM;
 
-    TTree *outtree = new TTree("outtree", "outtree");
-    outtree->Branch("weight_L",     &O_tauweight_L,       "weight_L/F");
-    outtree->Branch("weight_M",     &O_tauweight_M,       "weight_M/F");
-    outtree->Branch("weight_T",     &O_tauweight_T,       "weight_T/F");
-    outtree->Branch("weight_VT",    &O_tauweight_VT,     "weight_VT/F");
-    outtree->Branch("taupt",		&O_taupt,		         "taupt/F");
-    outtree->Branch("taueta",		&O_taueta,		        "taueta/F");
-    outtree->Branch("vsjet",		&O_vsjet,		         "vsjet/F");
-    outtree->Branch("tauDM",		&O_tauDM,		         "tauDM/I");
-    */
+  TTree *outtree = new TTree("outtree", "outtree");
+  outtree->Branch("weight_num",   &O_tauweight_num,     "weight_num/F");
+  outtree->Branch("weight_den",   &O_tauweight_den,     "weight_den/F");
+  outtree->Branch("taupt",		    &O_taupt,		          "taupt/F");
+  outtree->Branch("taueta",		    &O_taueta,		        "taueta/F");
+  outtree->Branch("vsjet",		    &O_vsjet,		          "vsjet/F");
+  outtree->Branch("tauDM",		    &O_tauDM,		          "tauDM/I");
 
 //-------------------------------------------------------------------------------------------------------------------------
 
@@ -473,7 +469,9 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 	 Int_t ntaus=0, neles=0, nmuons=0;
 
     Float_t weight_=genweight_*weightscale_*lumi_eff*xsec_*1000;
-    weight_*=pu_SF->evaluate({npu2_,"nominal"});
+
+    if(year == "2024") weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
+    else if(year == "2025") weight_*=pu_SF_2025->evaluate({npu2_,"nominal"});
 
     if(sample==3 || sample==4 || sample==5){
       Float_t O_topreweight = 1.;
@@ -493,152 +491,142 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
       }
     }
 
-    Float_t tauweight_L  = weight_;        Float_t tauweight_M  = weight_;          Float_t tauweight_T  = weight_;       Float_t tauweight_VT  = weight_;
-    Float_t O_eleweight_den  = weight_;    Float_t O_eleweight_num  = weight_;      Float_t O_eleweight_num_newSF  = weight_;
+    Float_t tauweight_den  = weight_;      Float_t tauweight_num  = weight_;         
+    Float_t O_eleweight_den  = weight_;    Float_t O_eleweight_num  = weight_; 
     Float_t O_muonweight_den = weight_;    Float_t O_muonweight_num = weight_;
     Int_t njets = 0;
 
-	//-------------------------- TAU ----------------------------------------------------------------
-    /*
-	Int_t ntaus_candidates = 0;
-	Int_t tau_idx_selected = -1;
-	
-	for(int j=0; j<ntaus_; j++){
-	    if(static_cast<int>(tau_source_[j]) != 5) continue;
+	  //-------------------------- TAU ----------------------------------------------------------------
 
-		Float_t fake_weight1 = 1.;
-        Float_t fake_weight2 = 1.;
-        Float_t fake_weight3 = 1.;
-        Float_t fake_weight4 = 1.;		
-	    Float_t taupt = tau_pt_[j];
-	    Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],  tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], fake_weight1, fake_weight2, fake_weight3, fake_weight4);
-	
-	    if(pass){
-	        ntaus_candidates++;
-	        if(tau_idx_selected < 0) tau_idx_selected = j;
-	    }
-	}
-	
-	if(ntaus_candidates == 1){
-	    int j = tau_idx_selected;
-	    Float_t taupt = tau_pt_[j];
-	
-        Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],   tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], tauweight_L, tauweight_M, tauweight_T, tauweight_VT);
-	
-	    int vsjet = static_cast<int>(tauidvsjet_[j]);
-	    Float_t mT = m_T(taupt, met_pt_, tau_phi_[j], met_phi_);
-	
-	    if(mT <= 50){
-            if(vsjet>=4){
-                O_tauweight_L  = tauweight_L;
-                O_tauweight_M  = tauweight_M;
-                O_tauweight_T  = tauweight_T;
-                O_tauweight_VT = tauweight_VT;
-	            O_taupt = taupt; 
-                O_taueta = tau_eta_[j];
-                O_tauDM = static_cast<int>(tau_decay_[j]);
-                O_vsjet = static_cast<int>(tauidvsjet_[j]);
+    Int_t ntaus_candidates = 0;
+    Int_t tau_idx_selected = -1;
+    
+    for(int j=0; j<ntaus_; j++){
+      if(static_cast<int>(tau_source_[j]) != 5) continue;
 
-                outtree->Fill();
-	        }
-	    }
-	}
-    */
+      Float_t fake_weight1 = 1.;
+      Float_t fake_weight2 = 1.;		
+      Float_t taupt = tau_pt_[j];
+      Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],  tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], fake_weight1, fake_weight2, year);
+    
+      if(pass){
+          ntaus_candidates++;
+          if(tau_idx_selected < 0) tau_idx_selected = j;
+      }
+    }
+    
+    if(ntaus_candidates == 1){
+      int j = tau_idx_selected;
+      Float_t taupt = tau_pt_[j];
+    
+      Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],   tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], tauweight_den, tauweight_num, , year);
+    
+      int vsjet = static_cast<int>(tauidvsjet_[j]);
+      Float_t mT = m_T(taupt, met_pt_, tau_phi_[j], met_phi_);
+    
+      if(mT <= 50){
+        if(vsjet>=4){
+          O_tauweight_den  = tauweight_den;
+          O_tauweight_num = tauweight_num;
+          O_taupt = taupt; 
+          O_taueta = tau_eta_[j];
+          O_tauDM = static_cast<int>(tau_decay_[j]);
+          O_vsjet = static_cast<int>(tauidvsjet_[j]);
 
-	//-------------------------- ELECTRON -----------------------------------------------------------
-	Int_t neles_candidates = 0;
-	Int_t ele_idx_selected = -1;
-	
-	for(int j=0; j<nelectrons_; j++){
-        Int_t source = static_cast<int>(ele_source_[j]);
-	    if(source != 1 && source != 15) continue;
+          outtree->Fill();
+        }
+      }
+    }
 
-		Float_t fake_weight1 = 1.;
-        Float_t fake_weight2 = 1.;
-        Float_t fake_weight3 = 1.;			
-	    Float_t elept = ele_pt_[j];
-	    Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, fake_weight1, fake_weight2, fake_weight3);
-	
-	    if(pass){
-	        neles_candidates++;
-	        if(ele_idx_selected < 0) ele_idx_selected = j;
-	    }
-	}
-	
-	if(neles_candidates == 1){
-	    int j = ele_idx_selected;
-	    Float_t elept = ele_pt_[j];
-	
-	    Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, O_eleweight_den, O_eleweight_num, O_eleweight_num_newSF);
-	    Float_t mT = m_T(elept, met_pt_, ele_phi_[j], met_phi_);
-	
-	    if(mT <= 50){
-	        if(ele_mvaid90_[j]){
-	            h_ele_pt_den->Fill(elept, O_eleweight_den);
-	            h_ele_eta_den->Fill(ele_eta_[j], O_eleweight_den);
-	            h_ele_2d_den->Fill(elept, abs(ele_eta_[j]), O_eleweight_den);
-	        }
-	        //if(ele_mvaid80_[j]){
-            if(ele_promptmva_[j] > 0.9){
-	            h_ele_pt_num->Fill(elept, O_eleweight_num);
-              h_ele_pt_num_newSF->Fill(elept, O_eleweight_num_newSF);
-	            h_ele_eta_num->Fill(ele_eta_[j], O_eleweight_num);
-	            h_ele_2d_num->Fill(elept, abs(ele_eta_[j]), O_eleweight_num);
-	        }
-	    }
-	}
-	
-	//-------------------------- MUON ---------------------------------------------------------------
-	Int_t nmuons_candidates = 0;
-	Int_t muon_idx_selected = -1;
-	
-	for(int j=0; j<nmuons_; j++){
-        Int_t source = static_cast<int>(muon_source_[j]);
-	    if(source != 1 && source != 15) continue;
+	  //-------------------------- ELECTRON -----------------------------------------------------------
+    Int_t neles_candidates = 0;
+    Int_t ele_idx_selected = -1;
+    
+    for(int j=0; j<nelectrons_; j++){
+      Int_t source = static_cast<int>(ele_source_[j]);
+      if(source != 1 && source != 15) continue;
 
-		Float_t fake_weight1 = 1.;
-		Float_t fake_weight2 = 1.;	
-	    Float_t muonpt = muon_pt_[j];
-	    Bool_t pass = MuonSelector_FR(muonpt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, fake_weight1, fake_weight2);
+      Float_t fake_weight1 = 1.;
+      Float_t fake_weight2 = 1.;		
+      Float_t elept = ele_pt_[j];
+      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, fake_weight1, fake_weight2, year);
+    
+      if(pass){
+        neles_candidates++;
+        if(ele_idx_selected < 0) ele_idx_selected = j;
+      }
+    }
+    
+    if(neles_candidates == 1){
+      int j = ele_idx_selected;
+      Float_t elept = ele_pt_[j];
+    
+      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, O_eleweight_den, O_eleweight_num, year);
+      Float_t mT = m_T(elept, met_pt_, ele_phi_[j], met_phi_);
+    
+      if(mT <= 50){
+        if(ele_mvaid90_[j]){
+          h_ele_pt_den->Fill(elept, O_eleweight_den);
+          h_ele_eta_den->Fill(ele_eta_[j], O_eleweight_den);
+          h_ele_2d_den->Fill(elept, abs(ele_eta_[j]), O_eleweight_den);
+        }
+        //if(ele_mvaid80_[j]){
+        if(ele_promptmva_[j] > 0.9){
+          h_ele_pt_num->Fill(elept, O_eleweight_num);
+          h_ele_eta_num->Fill(ele_eta_[j], O_eleweight_num);
+          h_ele_2d_num->Fill(elept, abs(ele_eta_[j]), O_eleweight_num);
+        }
+      }
+    }
 	
-	    if(pass){
-	        nmuons_candidates++;
-	        if(muon_idx_selected < 0) muon_idx_selected = j;
-	    }
-	}
-	
-	if(nmuons_candidates == 1){
-	    int j = muon_idx_selected;
-	    Float_t muonpt = muon_pt_[j];
-	
-	    Bool_t pass = MuonSelector_FR(muonpt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, O_muonweight_den, O_muonweight_num);
-	    Float_t mT = m_T(muonpt, met_pt_, muon_phi_[j], met_phi_);
-	
-	    if(mT <= 50){
-	        if(muon_looseid_[j] && muon_isoscore_[j]<0.4){
-	            h_muon_pt_den->Fill(muonpt, O_muonweight_den);
-	            h_muon_eta_den->Fill(muon_eta_[j], O_muonweight_den);
-	            h_muon_2d_den->Fill(muonpt, abs(muon_eta_[j]), O_muonweight_den);
-	        }
-	        //if(muon_mediumid_[j] && muon_isoscore_[j]<0.15){
-            if(muon_promptmva_[j] > 0.64 && muon_isoscore_[j]<0.15){
-	            h_muon_pt_num->Fill(muonpt, O_muonweight_num);
-	            h_muon_eta_num->Fill(muon_eta_[j], O_muonweight_num);
-	            h_muon_2d_num->Fill(muonpt, abs(muon_eta_[j]), O_muonweight_num);
-	        }
-	    }
-	}
+	  //-------------------------- MUON ---------------------------------------------------------------
+    Int_t nmuons_candidates = 0;
+    Int_t muon_idx_selected = -1;
+    
+    for(int j=0; j<nmuons_; j++){
+      Int_t source = static_cast<int>(muon_source_[j]);
+      if(source != 1 && source != 15) continue;
 
-    //-----------------------------------------------------------------------------------------------
-
+      Float_t fake_weight1 = 1.;
+      Float_t fake_weight2 = 1.;	
+      Float_t muonpt = muon_pt_[j];
+      Bool_t pass = MuonSelector_FR(muonpt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, fake_weight1, fake_weight2, year);
+    
+      if(pass){
+        nmuons_candidates++;
+        if(muon_idx_selected < 0) muon_idx_selected = j;
+      }
+    }
+    
+    if(nmuons_candidates == 1){
+      int j = muon_idx_selected;
+      Float_t muonpt = muon_pt_[j];
+    
+      Bool_t pass = MuonSelector_FR(muonpt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, O_muonweight_den, O_muonweight_num, year);
+      Float_t mT = m_T(muonpt, met_pt_, muon_phi_[j], met_phi_);
+    
+      if(mT <= 50){
+        if(muon_looseid_[j] && muon_isoscore_[j]<0.4){
+          h_muon_pt_den->Fill(muonpt, O_muonweight_den);
+          h_muon_eta_den->Fill(muon_eta_[j], O_muonweight_den);
+          h_muon_2d_den->Fill(muonpt, abs(muon_eta_[j]), O_muonweight_den);
+        }
+        //if(muon_mediumid_[j] && muon_isoscore_[j]<0.15){
+        if(muon_promptmva_[j] > 0.64 && muon_isoscore_[j]<0.15){
+          h_muon_pt_num->Fill(muonpt, O_muonweight_num);
+          h_muon_eta_num->Fill(muon_eta_[j], O_muonweight_num);
+          h_muon_2d_num->Fill(muonpt, abs(muon_eta_[j]), O_muonweight_num);
+        }
+      }
+    }
   }  
 
   h_ele_pt_den->Write();   h_ele_eta_den->Write();   h_ele_2d_den->Write();
-  h_ele_pt_num->Write();   h_ele_eta_num->Write();   h_ele_2d_num->Write();   h_ele_pt_num_newSF->Write();
+  h_ele_pt_num->Write();   h_ele_eta_num->Write();   h_ele_2d_num->Write();
   h_muon_pt_den->Write();  h_muon_eta_den->Write();  h_muon_2d_den->Write();
   h_muon_pt_num->Write();  h_muon_eta_num->Write();  h_muon_2d_num->Write();
 
-  //outtree->Write();
+  outtree->Write();
 
   f->Close();
   output->Close();
@@ -651,8 +639,9 @@ int main(int argc, char* argv[]) {
   int sample= std::atoi(argv[2]);
   float xsec_= std::atof(argv[3]);
   int sampleevents_= std::atoi(argv[4]);
+  TString extrainfo=argv[5];
 
-  analyze(srcfile,sample,xsec_,sampleevents_);
+  analyze(srcfile,sample,xsec_,sampleevents_,extrainfo);
 
   return 1;
 }
