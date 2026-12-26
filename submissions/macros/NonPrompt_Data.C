@@ -22,7 +22,7 @@ using correction::CorrectionSet;
 
 #include "Utils.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;
   TFile *f = TFile::Open(filename);
@@ -345,10 +345,12 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
   Long64_t numEntries = tree->GetEntries();
 
-  string year = Run(srcfile);
-  cout<<"Year: Run"<<year<<endl;
+  string year = Run(extrainfo);
+  Bool_t MC = isMC(extrainfo);
+
+  cout<<"Year: "<<year<<", is MC data: "<<MC<<endl;
   if(YearConfig_map.find(year) == YearConfig_map.end()){
-    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile << ")" << endl;
+    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile + extrainfo << ")" << endl;
     return;
   }
 
@@ -427,7 +429,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
     Int_t ntaus=0, nbtags=0, taucharge=0, nelectrons=0, nmuons=0, lepcharge=0, njets=0, nbjets=0;
     Float_t jetspt[128], jetseta[128], jetsphi[128], jetsm[128];
 
-    Bool_t METfilters= (flag1_ && flag2_ && flag3_ && flag4_ && flag5_ && flag6_ && flag7_ && flag8_);
+    Bool_t METfilters = (flag1_ && flag2_ && flag3_ && flag4_ && flag5_ && flag6_ && flag7_ && flag8_);
     if(!METfilters) excflag=1;
 
     ROOT::Math::PtEtaPhiMVector p4tau, p4lep;
@@ -605,15 +607,15 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
   output->Close();
 }
 
-
 int main(int argc, char* argv[]) {
 
   TString srcfile=argv[1];
   int sample= std::atoi(argv[2]);
   float xsec_= std::atof(argv[3]);
   int sampleevents_= std::atoi(argv[4]);
+  TString extrainfo=argv[5];
 
-  analyze(srcfile,sample,xsec_,sampleevents_);
+  analyze(srcfile,sample,xsec_,sampleevents_,extrainfo);
 
   return 1;
 }

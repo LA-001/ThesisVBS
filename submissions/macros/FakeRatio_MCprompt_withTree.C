@@ -97,6 +97,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   Bool_t ele_mvaid90_[128];
   tree->SetBranchAddress("Electron_mvaIso_WP90", &ele_mvaid90_);
 
+  tree->SetBranchStatus("Electron_mvaNoIso_WP90", 1);
+  Bool_t ele_noisomvaid90_[128];
+  tree->SetBranchAddress("Electron_mvaNoIso_WP90", &ele_noisomvaid90_);
+
   tree->SetBranchStatus("Electron_promptMVA",1);    // wp VT >0.9
   Float_t ele_promptmva_[128];
   tree->SetBranchAddress("Electron_promptMVA", &ele_promptmva_);
@@ -519,7 +523,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
       int j = tau_idx_selected;
       Float_t taupt = tau_pt_[j];
     
-      Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],   tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], tauweight_den, tauweight_num, , year);
+      Bool_t pass = TauSelector_FR(taupt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j],   tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], tauweight_den, tauweight_num, year);
     
       int vsjet = static_cast<int>(tauidvsjet_[j]);
       Float_t mT = m_T(taupt, met_pt_, tau_phi_[j], met_phi_);
