@@ -33,6 +33,9 @@ echo path: `pwd`
 cmsRunStatus=   #default for successful completion is an empty file
 ./MACRO.exe "FILELOC" "IDENTIFIER" "XSEC" "NUMEVENTS" "INFO" $haha1 $haha2 > log.txt || cmsRunStatus=$?
 
+rm -f ./MACRO.exe
+rm -rf jsons_2024 jsons_2025
+
 echo -n $cmsRunStatus > exitStatus.txt
 echo 'cmsRun done at: ' $(date) with exit status: ${cmsRunStatus+0}
 #gzip log.txt
@@ -50,9 +53,6 @@ ls -la
 
 #delete mela stuff and $USER.cc
 rm -f br.sm1 br.sm2 ffwarn.dat input.DAT process.DAT "$USER.cc"
-
-#delete submission scripts, so that they are not copied back (which fails sometimes)
-#rm -rf MACRO.exe batchScript.sh jsons/
 
 echo '...done at' $(date)
 
