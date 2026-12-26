@@ -440,6 +440,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 	TH1F *h_ele_eta_num  = new TH1F("h_ele_eta_num","h_ele_eta_num",n_eta1,edge_eta1);
 	TH2F *h_ele_2d_num   = new TH2F("h_ele_2d_num","h_ele_2d_num",n_pt2,edge_pt2,n_eta2,edge_eta2);
 	
+  /*
 	TH1F *h_muon_pt_den  = new TH1F("h_muon_pt_den","h_muon_pt_den",18,20,200);
 	TH1F *h_muon_eta_den = new TH1F("h_muon_eta_den","h_muon_eta_den",n_eta1,edge_eta1);
 	TH2F *h_muon_2d_den  = new TH2F("h_muon_2d_den","h_muon_2d_den",n_pt2,edge_pt2,n_eta2,edge_eta2);
@@ -458,6 +459,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   outtree->Branch("taueta",		    &O_taueta,		        "taueta/F");
   outtree->Branch("vsjet",		    &O_vsjet,		          "vsjet/F");
   outtree->Branch("tauDM",		    &O_tauDM,		          "tauDM/I");
+  */
 
 //-------------------------------------------------------------------------------------------------------------------------
 
@@ -502,6 +504,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 
 	  //-------------------------- TAU ----------------------------------------------------------------
 
+    /*
     Int_t ntaus_candidates = 0;
     Int_t tau_idx_selected = -1;
     
@@ -541,6 +544,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
         }
       }
     }
+    */
 
 	  //-------------------------- ELECTRON -----------------------------------------------------------
     Int_t neles_candidates = 0;
@@ -553,7 +557,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
       Float_t fake_weight1 = 1.;
       Float_t fake_weight2 = 1.;		
       Float_t elept = ele_pt_[j];
-      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, fake_weight1, fake_weight2, year);
+      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_noisomvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, fake_weight1, fake_weight2, year);
     
       if(pass){
         neles_candidates++;
@@ -565,16 +569,13 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
       int j = ele_idx_selected;
       Float_t elept = ele_pt_[j];
     
-      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, O_eleweight_den, O_eleweight_num, year);
+      Bool_t pass = ElectronSelector_FR(elept, ele_eta_[j], ele_phi_[j], ele_noisomvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, O_eleweight_den, O_eleweight_num, year);
       Float_t mT = m_T(elept, met_pt_, ele_phi_[j], met_phi_);
     
       if(mT <= 50){
-        if(ele_mvaid90_[j]){
-          h_ele_pt_den->Fill(elept, O_eleweight_den);
-          h_ele_eta_den->Fill(ele_eta_[j], O_eleweight_den);
-          h_ele_2d_den->Fill(elept, abs(ele_eta_[j]), O_eleweight_den);
-        }
-        //if(ele_mvaid80_[j]){
+        h_ele_pt_den->Fill(elept, O_eleweight_den);
+        h_ele_eta_den->Fill(ele_eta_[j], O_eleweight_den);
+        h_ele_2d_den->Fill(elept, abs(ele_eta_[j]), O_eleweight_den);
         if(ele_promptmva_[j] > 0.9){
           h_ele_pt_num->Fill(elept, O_eleweight_num);
           h_ele_eta_num->Fill(ele_eta_[j], O_eleweight_num);
@@ -584,6 +585,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     }
 	
 	  //-------------------------- MUON ---------------------------------------------------------------
+    /*
     Int_t nmuons_candidates = 0;
     Int_t muon_idx_selected = -1;
     
@@ -623,14 +625,15 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
         }
       }
     }
+    */
   }  
 
   h_ele_pt_den->Write();   h_ele_eta_den->Write();   h_ele_2d_den->Write();
   h_ele_pt_num->Write();   h_ele_eta_num->Write();   h_ele_2d_num->Write();
-  h_muon_pt_den->Write();  h_muon_eta_den->Write();  h_muon_2d_den->Write();
-  h_muon_pt_num->Write();  h_muon_eta_num->Write();  h_muon_2d_num->Write();
+  //h_muon_pt_den->Write();  h_muon_eta_den->Write();  h_muon_2d_den->Write();
+  //h_muon_pt_num->Write();  h_muon_eta_num->Write();  h_muon_2d_num->Write();
 
-  outtree->Write();
+  //outtree->Write();
 
   f->Close();
   output->Close();

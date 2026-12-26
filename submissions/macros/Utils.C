@@ -461,20 +461,20 @@ Bool_t TauSelector_FR(Float_t &pt, Float_t eta, UChar_t vse_, UChar_t vsmu_, UCh
 
 Bool_t ElectronSelector_FR(Float_t &pt, Float_t eta, Float_t phi, Bool_t id, Float_t dxy, Float_t dz, Bool_t convveto, Float_t r9, UChar_t gain, UInt_t run, Float_t &weight_den, Float_t &weight_num, TString year){  
   if(pt>30 and abs(eta)<2.5 and abs(dxy)<0.1 and abs(dz)<0.2 and convveto and id){
-    if(year == "2024") weight_den *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
-    else if(year == "2025") weight_den *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
+    if(year == "2024") weight_den *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90noiso",eta,pt}); //ID SF
+    else if(year == "2025") weight_den *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90noiso",eta,pt}); //ID SF
 
-    if(year == "2024") weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
-    else if(year == "2025") weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
+    if(year == "2024") weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90noiso",eta,pt}); //ID SF
+    else if(year == "2025") weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90noiso",eta,pt}); //ID SF
 
-    float eta_gap = eta;
-    if(eta_gap >= 1.4442 && eta_gap <= 1.505)        eta_gap = eta_gap - 0.2;
-    else if(eta_gap <= -1.4442 && eta_gap >= -1.505) eta_gap = eta_gap + 0.2;
-    else if(eta_gap > 1.505 && eta_gap <= 1.566)     eta_gap = eta_gap + 0.2;
-    else if(eta_gap < -1.505 && eta_gap >= -1.566)   eta_gap = eta_gap - 0.2;
+    //float eta_gap = eta;
+    //if(eta_gap >= 1.4442 && eta_gap <= 1.505)        eta_gap = eta_gap - 0.2;
+    //else if(eta_gap <= -1.4442 && eta_gap >= -1.505) eta_gap = eta_gap + 0.2;
+    //else if(eta_gap > 1.505 && eta_gap <= 1.566)     eta_gap = eta_gap + 0.2;
+    //else if(eta_gap < -1.505 && eta_gap >= -1.566)   eta_gap = eta_gap - 0.2;
 
-    if(year == "2024" && pt < 500.) weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta_gap,pt}); //ID SF
-    else if(year == "2025" && pt < 500.) weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta_gap,pt}); //ID SF
+    if(year == "2024") weight_num *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
+    else if(year == "2025") weight_num *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
 
     float pt_in = pt;
 
