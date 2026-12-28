@@ -530,7 +530,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 
 		    if(jet_pt_[j]>30 && abs(jet_eta_[j])<5.1){
           if(jet_pt_[j]<=50 && abs(jet_eta_[j])>2.5 && abs(jet_eta_[j])<3) continue;
-          bool jetid = jet_id_tight_lepveto->evaluate({abs(jet_eta_[j]), jet_chHEF_[j], jet_neHEF_[j], jet_chEmEF_[j], jet_neEmEF_[j], jet_muEF_[j], jet_chMultiplicity_[j], jet_neMultiplicity_[j], jet_chMultiplicity_[j]+jet_neMultiplicity_[j]});
+          bool jetid = false;
+          if(year == "2024") jetid = jet_id_tight_lepveto_2024->evaluate({abs(jet_eta_[j]), jet_chHEF_[j], jet_neHEF_[j], jet_chEmEF_[j], jet_neEmEF_[j], jet_muEF_[j], jet_chMultiplicity_[j], jet_neMultiplicity_[j], jet_chMultiplicity_[j]+jet_neMultiplicity_[j]});
+          else if(year == "2025") jetid = jet_id_tight_lepveto_2025->evaluate({abs(jet_eta_[j]), jet_chHEF_[j], jet_neHEF_[j], jet_chEmEF_[j], jet_neEmEF_[j], jet_muEF_[j], jet_chMultiplicity_[j], jet_neMultiplicity_[j], jet_chMultiplicity_[j]+jet_neMultiplicity_[j]});
+          
           if(!jetid) continue;
 
           njets++;
