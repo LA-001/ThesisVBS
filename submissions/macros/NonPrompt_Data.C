@@ -90,6 +90,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   Bool_t ele_mvaid90_[128];
   tree->SetBranchAddress("Electron_mvaIso_WP90", &ele_mvaid90_);
 
+  tree->SetBranchStatus("Electron_mvaNoIso_WP90", 1);
+  Bool_t ele_noisomvaid90_[128];
+  tree->SetBranchAddress("Electron_mvaNoIso_WP90", &ele_noisomvaid90_);
+
   tree->SetBranchStatus("Electron_promptMVA",1);    // wp T >0.9
   Float_t ele_promptmva_[128];
   tree->SetBranchAddress("Electron_promptMVA", &ele_promptmva_);
@@ -468,7 +472,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     if(ntaus == 1){
 
       for(int j=0; j<nelectrons_; j++){
-        if(ele_pt_[j]>30 && abs(ele_eta_[j])<2.5 && abs(ele_dxy_[j])<0.1 && abs(ele_dz_[j])<0.2 && ele_conv_[j] && ele_mvaid90_[j]){
+        if(ele_pt_[j]>30 && abs(ele_eta_[j])<2.5 && abs(ele_dxy_[j])<0.1 && abs(ele_dz_[j])<0.2 && ele_conv_[j] && ele_noisomvaid90_[j]){
           nelectrons++;
           eleindex = j;
           lepcharge = ele_charge_[j];
@@ -476,7 +480,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 		      islepL = true;
 		      leppt = ele_pt_[j];
 		      lepeta = ele_eta_[j];
-	        //if(ele_mvaid80_[j])  islepT=true;
 	        if(ele_promptmva_[j] > 0.9)  islepT=true;
         }
       }
@@ -490,7 +493,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
 		      islepL = true;
 		      leppt = muon_pt_[j];
 		      lepeta = muon_eta_[j];
-		      //if(muon_mediumid_[j] && muon_isoscore_[j]<0.15) islepT = true;
 		      if(muon_promptmva_[j] > 0.64 && muon_isoscore_[j]<0.15) islepT = true;
         }
       }
