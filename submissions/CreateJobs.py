@@ -18,7 +18,7 @@ def createdirs(num,dataset,identifier,macro):
   print("Created "+dataset+"_Chunk"+str(counter))
 
 
-macro = sys.argv[1].strip("macros/")
+macro = os.path.basename(sys.argv[1]).strip()
 samplelist = sys.argv[2]
 
 outputdir = "/eos/user/l/lallasia/JobOutput/" #TO BE CHANGED TO YOUR AREA
