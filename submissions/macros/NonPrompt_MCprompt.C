@@ -392,13 +392,14 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
   Long64_t numEntries = tree->GetEntries();
 
-  string year = Run(srcfile);
-  cout<<"Year: Run"<<year<<endl;
+  string year = Run(extrainfo);
+  Bool_t MC = isMC(extrainfo);
+
+  cout<<"Year: "<<year<<", is MC data: "<<MC<<endl;
   if(YearConfig_map.find(year) == YearConfig_map.end()){
-    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile << ")" << endl;
+    cout << "ERROR: no configuration found for year: " << year << " (file: " << srcfile + extrainfo << ")" << endl;
     return;
   }
-
   YearConfig cfg = YearConfig_map[year];
 
   weightscale_*=numEntries/(float)sampleevents_;
@@ -459,13 +460,17 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
 //-------------------------------------------------------------------------------------------------------------------------
 
+  const int parity = (year == "2025") ? 1 : 0;
 
   for (Long64_t i = 0; i < numEntries; ++i) {
-    
+
+    if ((i % 2) != parity) continue;
     tree->GetEntry(i);
 
 	  Float_t weight_=genweight_*weightscale_;
     weight_*=pu_SF->evaluate({npu2_,"nominal"});
+
+    weight_ *= 2.;  // Arriva dalla divisione 2024/2025
 
     bool excflag = 0;
 	  bool btagflag = 0;

@@ -465,7 +465,11 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   Long64_t numEntries = tree->GetEntries();
   weightscale_*=numEntries/(float)sampleevents_;
 
+  const int parity = (year == "2025") ? 1 : 0;
+
   for (Long64_t i = 0; i < numEntries; ++i) {
+
+    if ((i % 2) != parity) continue;
     
     tree->GetEntry(i);
 
@@ -476,6 +480,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     if(!METfilters) excflag=1;
 
     Float_t weight_=genweight_*weightscale_;
+    weight_ *= 2.;    // Divisione 2024/2025
 
     if(year == "2024") weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
     else if(year == "2025") weight_*=pu_SF_2025->evaluate({npu2_,"nominal"});
