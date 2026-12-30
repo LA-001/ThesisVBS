@@ -94,6 +94,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
   Bool_t ele_mvaid90_[128];
   tree->SetBranchAddress("Electron_mvaIso_WP90", &ele_mvaid90_);
 
+  tree->SetBranchStatus("Electron_mvaNoIso_WP90", 1);
+  Bool_t ele_noisomvaid90_[128];
+  tree->SetBranchAddress("Electron_mvaNoIso_WP90", &ele_noisomvaid90_);
+
   tree->SetBranchStatus("Electron_promptMVA",1);    // wp T > 0.9
   Float_t ele_promptmva_[128];
   tree->SetBranchAddress("Electron_promptMVA", &ele_promptmva_);

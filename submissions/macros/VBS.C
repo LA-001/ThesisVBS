@@ -144,6 +144,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
   Bool_t ele_mvaid90_[128];
   tree->SetBranchAddress("Electron_mvaIso_WP90", &ele_mvaid90_);
 
+  tree->SetBranchStatus("Electron_mvaNoIso_WP90", 1);
+  Bool_t ele_noisomvaid90_[128];
+  tree->SetBranchAddress("Electron_mvaNoIso_WP90", &ele_noisomvaid90_);
+
   tree->SetBranchStatus("Electron_promptMVA",1);    // wp VT >0.9
   Float_t ele_promptmva_[128];
   tree->SetBranchAddress("Electron_promptMVA", &ele_promptmva_);
@@ -534,7 +538,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TStrin
     	for(int j=0; j<nelectrons_; j++){
         Float_t elept = ele_pt_[j];
         //Bool_t pass = ElectronSelector(elept, ele_eta_[j], ele_phi_[j], ele_mvaid80_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, weight_);
-        Bool_t pass = ElectronSelectorPromptMVA(elept, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_promptmva_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, weight_, year);
+        Bool_t pass = ElectronSelectorPromptMVA(elept, ele_eta_[j], ele_phi_[j], ele_noisomvaid90_[j], ele_promptmva_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, weight_, year);
         if(pass){
             nelectrons++;
             eleindex=j;

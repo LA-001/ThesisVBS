@@ -149,8 +149,8 @@ Bool_t ElectronSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t i
     if(year == "2024") weight *= ele_HLT_2024->evaluate({"2024Prompt","sf","HLT_SF_Ele30_MVAiso80ID",eta,pt}); //Trigger SF
     else if(year == "2025") weight *= ele_HLT_2025->evaluate({"allEras",eta,pt}); //Trigger SF
 
-    if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
-    else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
+    if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90noiso",eta,pt}); //ID SF
+    else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90noiso",eta,pt}); //ID SF
 
     if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
     else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
