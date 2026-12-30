@@ -152,14 +152,8 @@ Bool_t ElectronSelectorPromptMVA(Float_t &pt, Float_t eta, Float_t phi, Bool_t i
     if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","wp90iso",eta,pt}); //ID SF
     else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","wp90iso",eta,pt}); //ID SF
 
-    float eta_gap = eta, pt_gap = pt;
-    if(eta_gap >= 1.4442 && eta_gap <= 1.505)        eta_gap = eta_gap - 0.2;
-    else if(eta_gap <= -1.4442 && eta_gap >= -1.505) eta_gap = eta_gap + 0.2;
-    else if(eta_gap > 1.505 && eta_gap <= 1.566)     eta_gap = eta_gap + 0.2;
-    else if(eta_gap < -1.505 && eta_gap >= -1.566)   eta_gap = eta_gap - 0.2;
-
-    if(year == "2024" && pt < 500.) weight *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta_gap,pt_gap}); //ID SF
-    else if(year == "2025" && pt < 500.) weight *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta_gap,pt_gap}); //ID SF
+    if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
+    else if(year == "2025") weight *= ele_SF_2025->evaluate({"2025Prompt","sf","PromptMVA-Tight",eta,pt}); //ID SF
 
     if(pt<75){ //reco SF
       if(year == "2024") weight *= ele_SF_2024->evaluate({"2024Prompt","sf","Reco20to75",eta,pt}); 
