@@ -22,7 +22,7 @@ using correction::CorrectionSet;
 
 #include "Utils.C"
 
-void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
+void analyze(TString srcfile, int sample, float xsec_, int sampleevents_, TString extrainfo) {
   //TString filename = "root://cms-xrd-global.cern.ch/" + srcfile;
   TString filename = "root://xrootd-cms.infn.it/" + srcfile;
   TFile *f = TFile::Open(filename);
@@ -472,9 +472,10 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
     tree->GetEntry(i);
 
 	  Float_t weight_=genweight_*weightscale_;
-    weight_*=pu_SF->evaluate({npu2_,"nominal"});
+    if(year == "2024") weight_*=pu_SF_2024->evaluate({npu2_,"nominal"});
+    else if(year == "2025") weight_*=pu_SF_2025->evaluate({npu2_,"nominal"});
 
-    weight_ *= 2.;  // Arriva dalla divisione 2024/2025
+    weight_ *= 2.;  // Divisione 2024/2025
 
     bool excflag = 0;
 	  bool btagflag = 0;
@@ -516,7 +517,7 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
     for(int j=0; j<ntaus_; j++){
       int vsjet = static_cast<int>(tauidvsjet_[j]);
       Float_t pt = tau_pt_[j];
-      Bool_t pass = TauSelector_FR(pt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j], tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], weight_, fake_weight, fake_weight2, fake_weight3);
+      Bool_t pass = TauSelector_FR(pt, tau_eta_[j], tauidvse_[j], tauidvsmu_[j], tauidvsjet_[j], tau_source_[j], tau_decay_[j], tau_dz_[j], weight_, fake_weight, year);
 
       if(pass){
 	      ntaus++;
@@ -539,28 +540,29 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 
     	for(int j=0; j<nelectrons_; j++){
           Float_t pt = ele_pt_[j];
-          Bool_t pass = ElectronSelector_FR(pt, ele_eta_[j], ele_phi_[j], ele_mvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, weight_, fake_weight, fake_weight2);        
+          Bool_t pass = ElectronSelector_FR(pt, ele_eta_[j], ele_phi_[j], ele_noisomvaid90_[j], ele_dxy_[j], ele_dz_[j], ele_conv_[j], ele_r9_[j], ele_gain_[j], run_, weight_, fake_weight, year);        
           
           if(pass){
-          weight_ *= ele_HLT->evaluate({"2024Prompt","sf","HLT_SF_Ele30_MVAiso80ID",ele_eta_[j],pt});          
-          nelectrons++;
-          eleindex = j;
-          lepcharge = ele_charge_[j];
-  		    p4lep = ROOT::Math::PtEtaPhiMVector(pt,ele_eta_[j],ele_phi_[j],ele_mass_[j]);
-		      islepL = true;
-		      leppt = pt;
-			    lepeta = ele_eta_[j];
-			    //if(ele_mvaid80_[j])  islepT=true;
-	        if(ele_promptmva_[j] > 0.9)  islepT=true;
-        }
+            if(year == "2024")  weight_ *= ele_HLT_2024->evaluate({"2024Prompt","sf","HLT_SF_Ele30_MVAiso80ID",ele_eta_[j],pt}); 
+            else if(year == "2025") weight *= ele_HLT_2025->evaluate({"allEras",ele_eta_[j],pt});    
+            nelectrons++;
+            eleindex = j;
+            lepcharge = ele_charge_[j];
+            p4lep = ROOT::Math::PtEtaPhiMVector(pt,ele_eta_[j],ele_phi_[j],ele_mass_[j]);
+            islepL = true;
+            leppt = pt;
+            lepeta = ele_eta_[j];
+            if(ele_promptmva_[j] > 0.9)  islepT=true;
+          }
     	}
       
     	for(int j=0; j<nmuons_; j++){
         Float_t pt = muon_pt_[j];
-        Bool_t pass = MuonSelector_FR(pt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, weight_, fake_weight);
+        Bool_t pass = MuonSelector_FR(pt, muon_eta_[j], muon_phi_[j], muon_looseid_[j], muon_dxy_[j], muon_dz_[j], muon_isoscore_[j], muon_charge_[j], muon_ntracklayers_[j], event_, ls_, weight_, fake_weight, year);
 
         if(pass){
-		      weight_ *= muon_HLT_SF->evaluate({muon_eta_[j],pt,"nominal"});
+          if(year == "2024") weight_ *= muon_HLT_SF_2024->evaluate({muon_eta_[j],pt,"nominal"});   // TRIG SF
+          else if(year == "2025") weight_ *= muon_HLT_SF_2025->evaluate({muon_eta_[j],pt,"nominal"});
           nmuons++;
 	  		  muindex = j;
 	  	    lepcharge = muon_charge_[j];
@@ -568,7 +570,6 @@ void analyze(TString srcfile, int sample, float xsec_, int sampleevents_) {
 			    islepL = true;
 		      leppt = pt;
 			    lepeta = muon_eta_[j];
-			    //if(muon_mediumid_[j] && muon_isoscore_[j]<0.15)  islepT = true;
 		      if(muon_promptmva_[j] > 0.64 && muon_isoscore_[j]<0.15) islepT = true;
         }
     	}
@@ -694,8 +695,9 @@ int main(int argc, char* argv[]) {
   int sample= std::atoi(argv[2]);
   float xsec_= std::atof(argv[3]);
   int sampleevents_= std::atoi(argv[4]);
+  TString extrainfo=argv[5];
 
-  analyze(srcfile,sample,xsec_,sampleevents_);
+  analyze(srcfile,sample,xsec_,sampleevents_,extrainfo);
 
   return 1;
 }
